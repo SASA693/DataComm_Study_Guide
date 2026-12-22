@@ -1,0 +1,58 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معمل Data Communication</title>
+<meta name="claude:search" content="معمل تفاعلي بالعربي لمذاكرة Data Communication. فيه شرح ومحاكيات للأسلاك والموجات و CRC ومسائل بتتصحح.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f8;--card:#fff;--ink:#102a43;--mut:#52667a;--line:#cbdbe8;--a:#0967d2;--s:#d9480f;--ok:#087f5b;--no:#c92a2a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1b2a;--card:#14293d;--ink:#e6f0fa;--mut:#9fb3c8;--line:#2b4764;--a:#63b3ff;--s:#ff922b;--ok:#38d9a9;--no:#ff8787}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1b2a;--card:#14293d;--ink:#e6f0fa;--mut:#9fb3c8;--line:#2b4764;--a:#63b3ff;--s:#ff922b;--ok:#38d9a9;--no:#ff8787}
+*{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Cairo,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}h1{margin:4px 0;font-size:24px}h2{font-size:19px;margin:0 0 6px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:5px 12px}
+button{cursor:pointer;white-space:nowrap}button.on{background:var(--a);color:var(--bg);border-color:var(--a)}
+input[type=range]{width:100%;padding:0}input[type=text]{width:100%;direction:ltr}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+svg{width:100%;direction:ltr;fill:var(--ink);font-size:13px}pre,.l{direction:ltr;text-align:left}pre{overflow-x:auto;margin:6px 0}
+.ok{color:var(--ok)}.no{color:var(--no)}small{color:var(--mut)}
+</style></head><body><main>
+<h1>معمل Data Communication</h1><small>اقرا الفكرة، العب بالمحاكي، وبعدين حل بإيدك.</small>
+<nav id="nav"></nav><div id="page"></div></main>
+<script>
+const $=i=>document.getElementById(i),box=(t,h)=>`<div class="box"><h2>${t}</h2>${h}</div>`;
+const range=(id,l,min,max,v,step=1)=>`<label>${l}: <b id="${id}v">${v}</b><input type="range" id="${id}" min="${min}" max="${max}" value="${v}" step="${step}"></label>`;
+const sel=(id,o)=>`<select id="${id}">${o.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select>`;
+const terms=a=>box('المصطلحات',a.map(([e,d])=>`<details><summary><bdi><b>${e}</b></bdi></summary>${d}</details>`).join(''));
+const wave=(f,y,A,ph,c,w=460)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${Array.from({length:401},(_,i)=>`${10+i*w/400},${y-A*Math.sin(2*Math.PI*f*i/400+ph)}`).join(' ')}"/>`;
+const on=(ids,fn)=>{ids.forEach(i=>$(i).oninput=()=>{const o=$(i+'v');if(o)o.textContent=$(i).value;fn()});fn()};
+let tm;
+
+const S=[
+['الأساسيات',()=>box('الفكرة','الشبكة أجهزة متوصلة عشان تشارك الموارد. LAN قريبة ورخيصة، و WAN بعيدة وغالية.<br>الاتصال فيه Sender و Receiver و Message و Transmission media.')+box('جرب أنواع الإرسال',sel('m',['Simplex','Half duplex','Full duplex'])+'<svg id="g" viewBox="0 0 480 100"></svg><p id="o"></p>')+terms([['Simplex','اتجاه واحد زي الراديو'],['Half duplex','اتجاهين بالتبادل زي اللاسلكي'],['Full duplex','اتجاهين مع بعض زي التليفون'],['Resource sharing','مشاركة الملفات والأجهزة والخدمات'],['End devices','PC و printer'],['Communication devices','router و switch و hub']]),()=>{let t=0;tm=setInterval(()=>{const m=+$('m').value,p=(t+=4)%340,half=Math.floor(t/340)%2;const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="9" fill="var(${c})"/>`;let h='<text x="20" y="55">A</text><text x="450" y="55">B</text><path d="M60 35H420M60 65H420" stroke="var(--line)"/>';if(m==0||(m==1&&!half)||m==2)h+=dot(70+p,35,'--a');if((m==1&&half)||m==2)h+=dot(410-p,65,'--s');$('g').innerHTML=h;$('o').textContent=['A يبعت و B يستقبل بس.','الاتنين يبعتوا، بس واحد في المرة.','الاتنين يبعتوا في نفس الوقت.'][m]},40)}],
+
+['الأسلاك',()=>box('الفكرة','Guided يعني الإشارة جوه سلك. Unguided يعني في الهوا.')+box('محاكي الوسائط',sel('c',['UTP','STP','Thin coaxial 10Base2','Thick coaxial 10Base5','Fiber','Radio','Microwave','Infrared'])+range('d','المسافة بالمتر',10,600,50,10)+range('n','التشويش',0,10,3)+'<svg id="g" viewBox="0 0 480 110"></svg><p id="o"></p><label><input type="checkbox" id="w"> في حيطة بين الجهازين</label><br><small>شكل التشويش والحيطة تقريبي للتوضيح.</small>')+terms([['UTP','رخيص وسهل، 100 m، وصلة RJ-45'],['STP','محمي من التشويش، أغلى'],['Coaxial','thin 200 m و thick 500 m بسرعة 10 Mbps'],['Single mode','core صغير ومسار واحد'],['Multimode','core كبير ومسارات كتير'],['Radio','كل الاتجاهات (السلايد كاتب unidirectional والصح omnidirectional)'],['Microwave','خط مستقيم'],['Infrared','مسافة قصيرة زي الريموت']]),()=>on(['c','d','n','w'],()=>{const c=+$('c').value,d=+$('d').value,w=$('w').checked,max=[100,100,200,500][c];let k=[1,.35,.4,.4,0,1,.8,.6][c],ok=true,msg='';if(c<4){ok=d<=max;msg=ok?`في الحدود (أقصى ${max} m).`:`عديت ${max} m، محتاج repeater.`}else if(c==4)msg='ضوء: مسافات طويلة ومش بيتأثر بالتشويش الكهربي.';else if(c==5)msg='بينتشر في كل الاتجاهات وبيعدي من الحيطان غالبا.';else{ok=!w;msg=w?'الحيطة قطعت الإشارة.':c==6?'لازم الأطباق تبقى شايفة بعض.':'مناسب للمسافات القصيرة في نفس الأوضة.'}const nz=+$('n').value*k;$('g').innerHTML=(ok?`<polyline fill="none" stroke="var(--a)" stroke-width="3" points="${Array.from({length:200},(_,i)=>`${10+i*2.3},${55-28*Math.sin(i/8)+(Math.random()-.5)*nz*5}`).join(' ')}"/>`:'<text x="200" y="60">✖ الإشارة ضعيفة أو مقطوعة</text>');$('o').innerHTML=`<b class="${ok?'ok':'no'}">${msg}</b>`})],
+
+['Baud و Bit',()=>box('الفكرة','Bit rate عدد البتات في الثانية. Baud rate عدد الإشارات في الثانية.<pre>Bit rate = Baud × bits\n2^bits = levels</pre>Serial بت ورا بت، و Parallel كذا بت مع بعض. Analog قيم لا نهائية و Digital قيم محدودة.')+box('جرب',range('b','bits في الإشارة',1,4,2)+range('r','Baud',1,12,4)+'<svg id="g" viewBox="0 0 480 120"></svg><p id="o" class="l"></p>'),()=>on(['b','r'],()=>{const b=+$('b').value,r=+$('r').value,L=2**b;let p='',h='';for(let i=0;i<r;i++){const v=(i*5+1)%L,x=10+i*460/r,y=100-v*75/(L-1);p+=`${x},${y} ${x+460/r},${y} `;h+=`<text x="${x+2}" y="${y-6}" font-size="10">${v.toString(2).padStart(b,0)}</text>`}$('g').innerHTML=`<polyline fill="none" stroke="var(--s)" stroke-width="3" points="${p}"/>`+h;$('o').textContent=`${r} baud × ${b} bits = ${r*b} bps   |   levels = ${L}`})],
+
+['الموجات',()=>box('الفكرة','Periodic بتتكرر، و Nonperiodic لأ. Amplitude ارتفاع الموجة، Frequency دورات في الثانية، Period زمن الدورة، Phase إزاحتها.<pre>T = 1/f     f = 1/T</pre>')+box('العب بالموجة',range('f','Frequency Hz',1,12,2)+range('A','Amplitude V',1,10,6)+range('p','Phase بالدرجات',0,360,0,15)+'<svg id="g" viewBox="0 0 480 150"></svg><p id="o" class="l"></p><small>الشاشة بتعرض ثانية واحدة.</small>'),()=>on(['f','A','p'],()=>{const f=+$('f').value,p=+$('p').value;$('g').innerHTML='<path d="M10 75H470" stroke="var(--line)"/>'+wave(f,75,$('A').value*7,p*Math.PI/180,'var(--a)');$('o').textContent=`T = 1/${f} = ${+(1/f).toFixed(4)} s   |   phase = ${+(p/180).toFixed(3)}π rad`})],
+
+['Bandwidth',()=>box('الفكرة','الإشارة الـ composite مجموع كذا sine wave.<pre>B = fh - fl\nmid = (fh + fl) / 2</pre>')+box('ركب إشارة',range('l','أقل تردد',1,8,1)+range('h','أعلى تردد',2,20,5)+'<svg id="g" viewBox="0 0 480 220"></svg><p id="o" class="l"></p>'),()=>on(['l','h'],()=>{const l=+$('l').value,h=Math.max(l,+$('h').value);const pts=Array.from({length:401},(_,i)=>`${10+i*1.15},${60-22*(Math.sin(2*Math.PI*l*i/400)+Math.sin(2*Math.PI*h*i/400))}`);$('g').innerHTML=`<polyline fill="none" stroke="var(--a)" stroke-width="2" points="${pts.join(' ')}"/><path d="M10 190H470" stroke="var(--mut)"/>`+[l,h].map(x=>`<rect x="${x*22}" y="130" width="8" height="60" fill="var(--s)"/><text x="${x*22-4}" y="210">${x} Hz</text>`).join('');$('o').textContent=`B = ${h} - ${l} = ${h-l} Hz   |   mid = ${(h+l)/2} Hz`})],
+
+['محاكي CRC',()=>box('الفكرة','CRC بيكتشف الخطأ ومش بيصححه. زود r أصفار (r = طول G ناقص 1)، اقسم بالـ XOR، والباقي حطه مكان الأصفار.')+box('المحاكي','Data<input type="text" id="d" value="101110">Generator<input type="text" id="G" value="1001">'+'<p><button id="go">ابعت</button></p><div id="o"></div>'),()=>{const div=(s,G)=>{let a=[...s].map(Number),log=s+'\n';for(let i=0;i<=a.length-G.length;i++)if(a[i]){[...G].forEach((g,j)=>a[i+j]^=+g);log+=' '.repeat(i)+G+'\n'+' '.repeat(i+1)+a.slice(i+1,i+G.length).join('')+'  ← XOR\n'}return[a.slice(1-G.length).join(''),log]};$('go').onclick=()=>{const d=$('d').value.trim(),G=$('G').value.trim();if(!/^[01]{1,24}$/.test(d)||!/^1[01]{1,8}$/.test(G)){$('o').innerHTML='<b class="no">اكتب 0 و 1 بس، والـ G يبدأ بـ 1.</b>';return}const r=G.length-1,[rem,log]=div(d+'0'.repeat(r),G),code=d+rem;$('o').innerHTML=`<h2>المرسل</h2><pre>${log}</pre>CRC = <b>${rem}</b>، والـ codeword = <b>${code}</b><h2>في السكة</h2><small>اضغط على bit عشان تبوظه</small><div class="l">${[...code].map(x=>`<button class="bit">${x}</button>`).join('')}</div><p id="rx"></p>`;const check=()=>{const s=[...document.querySelectorAll('.bit')].map(b=>b.textContent).join(''),[m]=div(s,G),good=!m.includes('1');$('rx').innerHTML=`<b class="${good?'ok':'no'}">المستقبل: الباقي ${m}، ${good?(s==code?'مقبولة':'الخطأ عدى من غير ما يتكشف'):'فيه خطأ'}</b>`};document.querySelectorAll('.bit').forEach(b=>b.onclick=()=>{b.textContent^=1;b.classList.toggle('on');check()});check()}}],
+
+['حل إنت',()=>box('اكتب الإجابة في الورقة كده','المعطيات، ثم القانون، ثم التعويض، ثم الناتج بالوحدة.')+Q.map((q,i)=>box(`مسألة ${i+1}`,`${q[0]}<input type="text" id="q${i}" inputmode="decimal" placeholder="الناتج رقم"><p><button data-c="${i}">صحح</button> <button data-s="${i}">وريني الحل</button></p><div id="r${i}"></div>`)).join(''),()=>{document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=b.dataset.c,good=$('q'+i).value.trim()===Q[i][1];$('r'+i).innerHTML=good?'<b class="ok">صح 👏</b>':`<b class="no">لسه. تلميح: ${Q[i][2]}</b>`});document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>$('r'+b.dataset.s).innerHTML=`<pre>${Q[b.dataset.s][3]}</pre>`)}]];
+
+const Q=[
+['إشارة بتشيل 8 bits وبنبعت 300 إشارة في الثانية. الـ bit rate؟','2400','المطلوب بتات، اضرب','Baud = 300, bits = 8\nBit rate = Baud × bits\n= 300 × 8 = 2400 bps'],
+['Bit rate = 3000 وكل إشارة 6 bits. الـ baud؟','500','الإشارات أقل من البتات','Baud = Bit rate / bits\n= 3000 / 6 = 500 baud'],
+['إشارة ليها 8 levels. كام bit؟','3','2 أس كام يساوي 8','2^x = 8\nx = 3 bits'],
+['T = 100 ms. التردد بالـ kHz؟','0.01','حول لثواني الأول','T = 0.1 s\nf = 1/T = 10 Hz\n= 0.01 kHz'],
+['موجة مزاحة 1/6 دورة. الـ phase بالدرجات؟','60','الدورة 360','Phase = 1/6 × 360\n= 60° = π/3 rad'],
+['B = 20 Hz وأعلى تردد 60. أقل تردد؟','40','B = fh - fl','20 = 60 - fl\nfl = 40 Hz'],
+['B = 200 kHz والأوسط 140 kHz. أعلى تردد بالـ kHz؟','240','الأعلى = الأوسط + نص B','fh = mid + B/2\n= 140 + 100 = 240 kHz'],
+['Data = 101001 و G = 101. اكتب الـ codeword.','10100101','زود صفرين قبل القسمة','r = 2\n10100100 ÷ 101 → remainder 01\nCodeword = 10100101']];
+
+function show(i){clearInterval(tm);$('page').innerHTML=S[i][1]();S[i][2]();[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i==j))}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>show(i);$('nav').append(b)});show(0);
+</script></body></html>
